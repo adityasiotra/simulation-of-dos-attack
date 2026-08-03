@@ -1,0 +1,14 @@
+timestamp,phase,http_status,response_time_s
+13:32:11,baseline,200,0.004125
+13:32:26,during_attack,000,5.002601000,timeout
+13:32:33,during_attack,000,5.001898000,timeout
+13:32:40,during_attack,000,5.001748000,timeout
+13:32:47,during_attack,000,5.001519000,timeout
+13:32:54,during_attack,000,5.003420000,timeout
+13:33:02,during_attack,000,5.002481000,timeout
+13:33:09,during_attack,000,5.010223000,timeout
+13:33:16,during_attack,000,5.002022000,timeout
+13:33:23,during_attack,000,5.018450000,timeout
+13:33:31,during_attack,000,5.003634000,timeout
+13:33:38,during_attack,000,5.001947000,timeout
+13:33:57,after_attack,200,0.013650

@@ -1,0 +1,5 @@
+*.vdi
+*.ova
+*.vbox
+.zsh_history
+

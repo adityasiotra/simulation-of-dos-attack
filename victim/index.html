@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in · Aurora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#090C1F;
+    --bg-1:#121834;
+    --violet:#8B7FFF;
+    --teal:#3FE0C5;
+    --pink:#FF6FA8;
+    --ink:#F1F3FF;
+    --muted:#9098BF;
+    --glass: rgba(255,255,255,0.055);
+    --glass-border: rgba(255,255,255,0.14);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Manrope', sans-serif;
+    color:var(--ink);
+    background:var(--bg-0);
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* ---------- Aurora backdrop ---------- */
+  .aurora{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, #171F45 0%, var(--bg-0) 55%);
+  }
+  .aurora::before{
+    content:"";
+    position:absolute;
+    inset:-20%;
+    background-image:
+      radial-gradient(closest-side, rgba(139,127,255,0.55), transparent),
+      radial-gradient(closest-side, rgba(63,224,197,0.45), transparent),
+      radial-gradient(closest-side, rgba(255,111,168,0.35), transparent);
+    background-repeat:no-repeat;
+    background-size:55% 55%, 50% 50%, 45% 45%;
+    background-position: 10% 20%, 80% 30%, 55% 75%;
+    filter: blur(60px) saturate(120%);
+    animation: drift 22s ease-in-out infinite alternate;
+    mix-blend-mode: screen;
+  }
+  @keyframes drift{
+    0%{   background-position: 10% 20%, 80% 30%, 55% 75%; transform: rotate(0deg) scale(1); }
+    50%{  background-position: 25% 45%, 65% 15%, 40% 60%; transform: rotate(8deg) scale(1.08); }
+    100%{ background-position: 5% 10%, 85% 40%, 60% 80%;  transform: rotate(-6deg) scale(1.02); }
+  }
+
+  .stars{
+    position:absolute; inset:0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, #ffffff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 70% 15%, #ffffff 100%, transparent),
+      radial-gradient(1px 1px at 40% 70%, #ffffff 100%, transparent),
+      radial-gradient(1px 1px at 85% 60%, #ffffff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 55% 40%, #ffffff 100%, transparent),
+      radial-gradient(1px 1px at 10% 85%, #ffffff 100%, transparent),
+      radial-gradient(1px 1px at 90% 90%, #ffffff 100%, transparent);
+    opacity:0.5;
+    animation: twinkle 5s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0.35; }
+    50%{ opacity:0.75; }
+  }
+
+  /* ---------- Layout ---------- */
+  .stage{
+    position:relative;
+    z-index:1;
+    width:min(920px, 92vw);
+    display:grid;
+    grid-template-columns: 1.05fr 1fr;
+    min-height:600px;
+    border-radius:28px;
+    overflow:hidden;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow:
+      0 40px 100px -30px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+    opacity:0;
+    transform: translateY(18px);
+    animation: rise 0.8s cubic-bezier(.2,.9,.25,1) forwards 0.15s;
+  }
+  @keyframes rise{
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ---------- Brand side ---------- */
+  .brand{
+    position:relative;
+    padding:52px 44px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    border-right:1px solid var(--glass-border);
+  }
+  .brand::after{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(160deg, rgba(139,127,255,0.14), rgba(63,224,197,0.08) 60%, transparent);
+    pointer-events:none;
+  }
+  .mark{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:0.02em;
+    color:var(--ink);
+  }
+  .mark .dot{
+    width:10px; height:10px; border-radius:50%;
+    background:linear-gradient(135deg, var(--violet), var(--teal));
+    box-shadow:0 0 16px 2px rgba(139,127,255,0.7);
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); box-shadow:0 0 12px 1px rgba(139,127,255,0.6); }
+    50%{ transform:scale(1.3); box-shadow:0 0 22px 4px rgba(63,224,197,0.75); }
+  }
+
+  .brand-copy{ margin-top:auto; }
+  .brand-copy h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:clamp(26px, 3vw, 34px);
+    line-height:1.2;
+    margin:0 0 14px;
+    background:linear-gradient(100deg, var(--ink) 30%, var(--violet) 65%, var(--teal) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    background-size:200% auto;
+    animation: shine 6s linear infinite;
+  }
+  @keyframes shine{
+    to{ background-position: 200% center; }
+  }
+  .brand-copy p{
+    color:var(--muted);
+    font-size:14.5px;
+    line-height:1.6;
+    max-width:32ch;
+    margin:0;
+  }
+
+  .orbit{
+    position:relative;
+    width:170px; height:170px;
+    margin:30px 0;
+  }
+  .orbit .ring{
+    position:absolute; inset:0;
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:50%;
+  }
+  .orbit .ring:nth-child(2){ inset:22px; border-color:rgba(63,224,197,0.18); }
+  .orbit .ring:nth-child(3){ inset:44px; border-color:rgba(255,111,168,0.16); }
+  .orbit .satellite{
+    position:absolute;
+    width:12px; height:12px;
+    border-radius:50%;
+    top:-6px; left:calc(50% - 6px);
+    background:radial-gradient(circle at 30% 30%, #fff, var(--violet));
+    box-shadow:0 0 14px 3px rgba(139,127,255,0.8);
+    animation: spin 8s linear infinite;
+    transform-origin: 6px 91px;
+  }
+  .orbit .satellite.b{
+    animation-duration:5.5s;
+    animation-direction:reverse;
+    background:radial-gradient(circle at 30% 30%, #fff, var(--teal));
+    box-shadow:0 0 14px 3px rgba(63,224,197,0.8);
+    transform-origin: 6px 69px;
+    top:16px;
+  }
+  @keyframes spin{
+    from{ transform: rotate(0deg) translateY(0) rotate(0deg); }
+    to{ transform: rotate(360deg) translateY(0) rotate(-360deg); }
+  }
+
+  /* ---------- Form side ---------- */
+  .panel{
+    padding:52px 46px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .panel h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:24px;
+    font-weight:600;
+    margin:0 0 6px;
+  }
+  .panel .sub{
+    color:var(--muted);
+    font-size:13.5px;
+    margin:0 0 28px;
+  }
+  .panel .sub a{ color:var(--teal); text-decoration:none; }
+  .panel .sub a:hover{ text-decoration:underline; }
+
+  .field{
+    position:relative;
+    margin-bottom:18px;
+  }
+  .field input{
+    width:100%;
+    padding:14px 14px 14px 44px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:12px;
+    color:var(--ink);
+    font-family:'Manrope', sans-serif;
+    font-size:14px;
+    outline:none;
+    transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .field input::placeholder{ color:#6b7299; }
+  .field input:focus{
+    border-color: var(--violet);
+    background:rgba(139,127,255,0.06);
+    box-shadow: 0 0 0 4px rgba(139,127,255,0.15);
+  }
+  .field svg{
+    position:absolute;
+    left:14px; top:50%;
+    transform:translateY(-50%);
+    width:17px; height:17px;
+    stroke:#7b82ab;
+    transition: stroke 0.25s ease;
+    pointer-events:none;
+  }
+  .field input:focus ~ svg{ stroke:var(--teal); }
+
+  .toggle-pass{
+    position:absolute;
+    right:12px; top:50%;
+    transform:translateY(-50%);
+    background:none; border:none; cursor:pointer;
+    color:#7b82ab;
+    font-size:12px;
+    font-family:'Manrope', sans-serif;
+    padding:4px 6px;
+  }
+  .toggle-pass:hover{ color:var(--ink); }
+
+  .row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin:2px 0 22px;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .remember{ display:flex; align-items:center; gap:8px; }
+  .remember input{ accent-color: var(--violet); width:14px; height:14px; }
+  .row a{ color:var(--muted); text-decoration:none; }
+  .row a:hover{ color:var(--teal); }
+
+  /* ---------- Slide-to-sign-in ---------- */
+  .slider{
+    position:relative;
+    width:100%;
+    height:52px;
+    border-radius:26px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.12);
+    overflow:hidden;
+    user-select:none;
+    touch-action:none;
+  }
+  .slider .fill{
+    position:absolute;
+    inset:0;
+    width:52px;
+    border-radius:26px;
+    background:linear-gradient(100deg, var(--teal), var(--violet));
+    transition: width 0.05s linear;
+    pointer-events:none;
+  }
+  .slider.snapping .fill,
+  .slider.snapping .thumb{
+    transition: width 0.35s cubic-bezier(.2,.9,.25,1), transform 0.35s cubic-bezier(.2,.9,.25,1);
+  }
+  .slider .label{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    letter-spacing:0.03em;
+    color:var(--muted);
+    pointer-events:none;
+    transition: opacity 0.2s ease;
+  }
+  .slider .label svg{
+    width:14px; height:14px;
+    stroke:var(--muted);
+    animation: hintRight 1.6s ease-in-out infinite;
+  }
+  @keyframes hintRight{
+    0%,100%{ transform:translateX(0); opacity:0.6; }
+    50%{ transform:translateX(4px); opacity:1; }
+  }
+  .slider .thumb{
+    position:absolute;
+    top:3px; left:3px;
+    width:46px; height:46px;
+    border-radius:50%;
+    background:#0A0E27;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:grab;
+    box-shadow: 0 6px 16px -4px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.08);
+    transform: translateX(0);
+  }
+  .slider .thumb:active{ cursor:grabbing; }
+  .slider .thumb svg{
+    width:18px; height:18px;
+    stroke:var(--teal);
+    transition: transform 0.2s ease;
+  }
+  .slider.complete .label{ opacity:0; }
+  .slider.complete .thumb svg{ stroke:#0A0E27; }
+  .slider.complete .thumb{
+    background:transparent;
+    box-shadow:none;
+  }
+  .slider .spinner{
+    display:none;
+    width:16px; height:16px;
+    border:2px solid rgba(10,14,39,0.35);
+    border-top-color:#0A0E27;
+    border-radius:50%;
+    animation: spin2 0.7s linear infinite;
+  }
+  .slider.loading .thumb svg{ display:none; }
+  .slider.loading .spinner{ display:inline-block; }
+  .slider.success .fill{ background:linear-gradient(100deg, var(--teal), var(--teal)); }
+  @keyframes spin2{ to{ transform:rotate(360deg); } }
+
+  .divider{
+    display:flex; align-items:center; gap:12px;
+    margin:24px 0 18px;
+    color:#5c6390;
+    font-size:12px;
+  }
+  .divider::before, .divider::after{
+    content:""; flex:1; height:1px;
+    background:rgba(255,255,255,0.12);
+  }
+
+  .socials{
+    display:flex; gap:10px;
+  }
+  .socials button{
+    flex:1;
+    padding:11px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.12);
+    background:rgba(255,255,255,0.03);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  }
+  .socials button:hover{
+    background:rgba(255,255,255,0.08);
+    transform: translateY(-2px);
+    border-color: rgba(255,255,255,0.22);
+  }
+  .socials svg{ width:16px; height:16px; }
+
+  .foot-note{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-top:24px;
+  }
+  .foot-note a{ color:var(--teal); text-decoration:none; }
+  .foot-note a:hover{ text-decoration:underline; }
+
+  @media (max-width: 720px){
+    .stage{ grid-template-columns: 1fr; }
+    .brand{ display:none; }
+    .panel{ padding:40px 28px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  input:focus-visible, button:focus-visible{
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora"><div class="stars"></div></div>
+
+<div class="stage">
+  <div class="brand">
+    <div class="mark"><span class="dot"></span> AURORA</div>
+
+    <div class="orbit" aria-hidden="true">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="satellite"></div>
+      <div class="satellite b"></div>
+    </div>
+
+    <div class="brand-copy">
+      <h1>Welcome back to<br>quieter skies.</h1>
+      <p>Sign in to pick up right where you left off. Your workspace, notes, and projects are exactly as you left them.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sign in</h2>
+    <p class="sub">New here? <a href="#">Create an account</a></p>
+
+    <form id="loginForm">
+      <div class="field">
+        <input type="email" placeholder="Email address" required autocomplete="email">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg>
+      </div>
+
+      <div class="field">
+        <input id="pw" type="password" placeholder="Password" required autocomplete="current-password">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <button type="button" class="toggle-pass" id="toggleBtn">SHOW</button>
+      </div>
+
+      <div class="row">
+        <label class="remember"><input type="checkbox"> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+
+      <div class="slider" id="signSlider" role="slider" aria-label="Slide to sign in" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+        <div class="fill" id="sliderFill"></div>
+        <div class="label">Slide to sign in
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+        <div class="thumb" id="sliderThumb">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </form>
+
+    <div class="divider">or continue with</div>
+
+    <div class="socials">
+      <button aria-label="Continue with Google">
+        <svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.35-1.7 3.96-5.5 3.96-3.3 0-6-2.73-6-6.1s2.7-6.1 6-6.1c1.88 0 3.14.8 3.86 1.49l2.63-2.53C16.9 3.02 14.7 2 12 2 6.98 2 2.9 6.05 2.9 11s4.08 9 9.1 9c5.25 0 8.73-3.69 8.73-8.89 0-.6-.07-1.05-.15-1.5H12Z"/></svg>
+      </button>
+      <button aria-label="Continue with GitHub">
+        <svg viewBox="0 0 24 24" fill="#F1F3FF"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.33 1.09 2.9.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.26-.45-1.29.1-2.68 0 0 .84-.27 2.75 1.02a9.4 9.4 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.39.2 2.42.1 2.68.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+      </button>
+      <button aria-label="Continue with Apple">
+        <svg viewBox="0 0 24 24" fill="#F1F3FF"><path d="M16.4 1.5c.06 1.1-.34 2.13-1.06 2.9-.75.8-1.87 1.4-2.9 1.32-.1-1.06.4-2.16 1.1-2.86.78-.8 2.03-1.4 2.86-1.36Zm3.87 16.4c-.35.8-.77 1.55-1.28 2.24-.68.93-1.24 1.57-1.68 1.92-.68.58-1.4.88-2.18.9-.56.01-1.24-.16-2.03-.5-.79-.34-1.5-.5-2.16-.5-.68 0-1.42.16-2.22.5-.8.34-1.45.52-1.95.53-.75.03-1.5-.28-2.24-.94-.47-.4-1.06-1.07-1.77-2.03-.76-1.02-1.39-2.2-1.87-3.55-.52-1.46-.78-2.87-.78-4.24 0-1.56.34-2.9 1.02-4.03a5.9 5.9 0 0 1 2.13-2.15 5.6 5.6 0 0 1 2.87-.82c.6 0 1.4.19 2.4.55 1 .37 1.63.55 1.9.55.2 0 .9-.21 2.1-.63 1.13-.4 2.09-.56 2.86-.49 2.12.17 3.71 1 4.77 2.5-1.9 1.15-2.84 2.75-2.83 4.8.02 1.6.6 2.93 1.75 3.98.52.5 1.1.87 1.75 1.14-.14.4-.29.79-.46 1.17Z"/></svg>
+      </button>
+    </div>
+
+    <p class="foot-note">Protected by industry-standard encryption. <a href="#">Learn more</a></p>
+  </div>
+</div>
+
+<script>
+  const pw = document.getElementById('pw');
+  const toggleBtn = document.getElementById('toggleBtn');
+  toggleBtn.addEventListener('click', () => {
+    const isPw = pw.type === 'password';
+    pw.type = isPw ? 'text' : 'password';
+    toggleBtn.textContent = isPw ? 'HIDE' : 'SHOW';
+  });
+
+  const form = document.getElementById('loginForm');
+  const slider = document.getElementById('signSlider');
+  const fill = document.getElementById('sliderFill');
+  const thumb = document.getElementById('sliderThumb');
+  const label = slider.querySelector('.label');
+
+  let dragging = false;
+  let startX = 0;
+  let thumbStart = 0;
+  let maxTravel = 0;
+  let done = false;
+
+  function metrics(){
+    const trackWidth = slider.clientWidth;
+    const thumbWidth = thumb.offsetWidth;
+    maxTravel = trackWidth - thumbWidth - 6; // 3px padding each side
+  }
+
+  function setPosition(x){
+    const clamped = Math.max(0, Math.min(x, maxTravel));
+    thumb.style.transform = `translateX(${clamped}px)`;
+    fill.style.width = (clamped + thumb.offsetWidth + 3) + 'px';
+    const pct = Math.round((clamped / maxTravel) * 100);
+    slider.setAttribute('aria-valuenow', pct);
+    return clamped;
+  }
+
+  function pointerX(e){
+    return e.touches ? e.touches[0].clientX : e.clientX;
+  }
+
+  function onDown(e){
+    if(done) return;
+    metrics();
+    dragging = true;
+    slider.classList.remove('snapping');
+    startX = pointerX(e);
+    const t = thumb.style.transform.match(/-?\d+(\.\d+)?/);
+    thumbStart = t ? parseFloat(t[0]) : 0;
+    thumb.style.cursor = 'grabbing';
+  }
+
+  function onMove(e){
+    if(!dragging || done) return;
+    const dx = pointerX(e) - startX;
+    setPosition(thumbStart + dx);
+  }
+
+  function onUp(){
+    if(!dragging || done) return;
+    dragging = false;
+    thumb.style.cursor = 'grab';
+    const current = parseFloat((thumb.style.transform.match(/-?\d+(\.\d+)?/) || [0])[0]);
+    slider.classList.add('snapping');
+
+    if(current >= maxTravel * 0.92){
+      // completed
+      done = true;
+      setPosition(maxTravel);
+      slider.classList.add('complete', 'loading');
+      setTimeout(() => {
+        slider.classList.remove('loading');
+        slider.classList.add('success');
+        label.textContent = '';
+        setTimeout(() => {
+          // reset demo after showing success
+          slider.classList.add('snapping');
+          setTimeout(() => {
+            slider.classList.remove('complete','success');
+            label.innerHTML = 'Slide to sign in <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+            setPosition(0);
+            done = false;
+          }, 50);
+        }, 1600);
+      }, 1200);
+    } else {
+      setPosition(0);
+    }
+  }
+
+  thumb.addEventListener('mousedown', onDown);
+  thumb.addEventListener('touchstart', onDown, {passive:true});
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('touchmove', onMove, {passive:true});
+  window.addEventListener('mouseup', onUp);
+  window.addEventListener('touchend', onUp);
+
+  // keyboard support
+  slider.addEventListener('keydown', (e) => {
+    if(done) return;
+    metrics();
+    const current = parseFloat((thumb.style.transform.match(/-?\d+(\.\d+)?/) || [0])[0]);
+    if(e.key === 'ArrowRight'){
+      slider.classList.add('snapping');
+      setPosition(Math.min(current + maxTravel*0.2, maxTravel));
+    } else if(e.key === 'ArrowLeft'){
+      slider.classList.add('snapping');
+      setPosition(Math.max(current - maxTravel*0.2, 0));
+    } else if(e.key === 'Enter' || e.key === ' '){
+      slider.classList.add('snapping');
+      onDown({clientX:0});
+      dragging = true;
+      setPosition(maxTravel);
+      onUp();
+      e.preventDefault();
+    }
+  });
+
+  form.addEventListener('submit', (e) => e.preventDefault());
+  window.addEventListener('resize', metrics);
+  metrics();
+</script>
+
+</body>
+</html>
+
